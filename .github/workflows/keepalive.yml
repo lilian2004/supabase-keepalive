@@ -1,0 +1,26 @@
+name: Supabase Keep-Alive
+
+# Empêche la mise en pause du projet Supabase (plan gratuit) en faisant
+# une requête de lecture chaque jour.
+on:
+  schedule:
+    # Tous les jours à 06:00 UTC (08:00 Paris en été, 07:00 en hiver).
+    - cron: "0 6 * * *"
+  workflow_dispatch: {}  # Permet de lancer manuellement depuis l'onglet Actions.
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # URL + clé publishable sont publiques (déjà dans config.js), donc
+      # codées en dur dans keepalive.js. Aucun secret GitHub nécessaire.
+      - name: Ping Supabase
+        run: node keepalive.js
